@@ -205,6 +205,20 @@ impl Oso {
         self.load_sources(vec![Source::new(src)])
     }
 
+    /// Run conservative static analysis over rules loaded into this `Oso` instance.
+    ///
+    /// The report identifies provably unsatisfiable rules and unreachable `or` branches with
+    /// locations and explanatory evidence. Unknown host calls and dynamic values are treated as
+    /// potentially satisfiable to avoid false positives.
+    pub fn analyze_static(&self) -> polar_core::static_analysis::AnalysisReport {
+        self.inner.analyze_static()
+    }
+
+    /// Alias for [`Oso::analyze_static`].
+    pub fn analyze(&self) -> polar_core::static_analysis::AnalysisReport {
+        self.analyze_static()
+    }
+
     /// Query the knowledge base. This can be an allow query or any other polar expression.
     /// # Examples
     /// ```ignore

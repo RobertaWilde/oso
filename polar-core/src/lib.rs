@@ -33,6 +33,7 @@ mod rewrites;
 pub mod rules;
 mod runnable;
 pub mod sources;
+pub mod static_analysis;
 pub mod terms;
 pub mod traces;
 mod validations;

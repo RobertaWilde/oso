@@ -1,0 +1,17 @@
+{
+  "root": "/home/dev/feedback/uid63756",
+  "B": "/home/dev/feedback/uid63756",
+  "sha": "fdc858974ac5bd3cdbaa84bc733e1cea790a987f",
+  "wslDistro": "Ubuntu-26.04",
+  "source": {
+    "owner": "osohq",
+    "repo": "oso",
+    "sha": "fdc858974ac5bd3cdbaa84bc733e1cea790a987f"
+  },
+  "fork": {
+    "owner": "RobertaWilde",
+    "repo": "oso",
+    "cloneUrl": "https://github.com/RobertaWilde/oso.git"
+  },
+  "at": "2026-12-02T16:01:23.747Z"
+}

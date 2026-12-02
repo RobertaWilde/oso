@@ -23,6 +23,17 @@ fn build_app() -> Command<'static> {
                 .multiple_values(true)
                 .help("Specify one or more .polar files to load"),
         )
+        .subcommand(
+            Command::new("analyze")
+                .about("Statically analyze Polar policy files for unsatisfiable rules and unreachable branches")
+                .arg(
+                    Arg::with_name("FILES")
+                        .required(true)
+                        .multiple(true)
+                        .multiple_values(true)
+                        .help("One or more .polar files to analyze"),
+                ),
+        )
 }
 
 /// Attempt to create a new temporary directory to store
@@ -111,10 +122,31 @@ impl Drop for Repl {
 
 pub fn main() -> anyhow::Result<()> {
     tracing_subscriber::fmt::init();
+    let matches = build_app().get_matches();
+
+    if let Some(analyze_matches) = matches.subcommand_matches("analyze") {
+        let files = analyze_matches
+            .values_of("FILES")
+            .expect("analyze requires FILES");
+        let mut sources = Vec::new();
+        for file in files {
+            let contents = std::fs::read_to_string(file)?;
+            sources.push(polar_core::sources::Source::new_with_name(
+                file.to_owned(),
+                contents,
+            ));
+        }
+        let report = polar_core::static_analysis::analyze_sources(sources);
+        print!("{}", report.render_text());
+        if report.has_issues() {
+            std::process::exit(1);
+        }
+        return Ok(());
+    }
+
     let mut repl = Repl::new();
     let mut oso = Oso::new();
 
-    let matches = build_app().get_matches();
     if matches.is_present("FILES") {
         oso.load_files(matches.values_of("FILES").unwrap().collect())?;
     }

@@ -11,6 +11,7 @@ use super::query::Query;
 use super::resource_block::resource_block_from_productions;
 use super::rewrites::*;
 use super::sources::*;
+use super::static_analysis::AnalysisReport;
 use super::terms::*;
 use super::validations::{
     check_ambiguous_precedence, check_no_allow_rule, check_resource_blocks_missing_has_permission,
@@ -42,6 +43,23 @@ impl Polar {
             messages: MessageQueue::new(),
             ignore_no_allow_warning,
         }
+    }
+
+    /// Run conservative static analysis over the rules currently loaded in the knowledge base.
+    pub fn analyze_static(&self) -> AnalysisReport {
+        let kb = self.kb.read().unwrap();
+        crate::static_analysis::analyze_kb(&kb)
+    }
+
+    /// Alias for [`Polar::analyze_static`].
+    pub fn analyze(&self) -> AnalysisReport {
+        self.analyze_static()
+    }
+
+    /// Run static analysis over parsed policy sources without loading them into this [`Polar`].
+    pub fn analyze_sources(&self, sources: Vec<Source>) -> AnalysisReport {
+        let _ = self;
+        crate::static_analysis::analyze_sources(sources)
     }
 
     /// Load `sources` into the KB, returning compile-time diagnostics accumulated during the load.
